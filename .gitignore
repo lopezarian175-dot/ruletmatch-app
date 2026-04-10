@@ -29,11 +29,14 @@ dist-ssr
 .env.*.local
 .env.production
 
-# Capacitor / Android
-android/app/release
-android/.gradle
-android/local.properties
+# Capacitor / Android — exclude entire directory from repo
+android/
 
 # Supabase
 supabase/.temp
 supabase/functions/.env
+
+.vercel
+
+# Claude Code
+.claude/
