@@ -6,6 +6,8 @@ import { initNativePlugins } from '@/lib/native'
 // Pages
 import Splash from '@/pages/Splash'
 import SignIn from '@/pages/SignIn'
+import SignUp from '@/pages/SignUp'
+import ForgotPassword from '@/pages/ForgotPassword'
 import Onboarding from '@/pages/Onboarding'
 import Lobby from '@/pages/Lobby'
 import Room from '@/pages/Room'
@@ -16,6 +18,7 @@ import MyProfile from '@/pages/MyProfile'
 import WhoLikedMe from '@/pages/WhoLikedMe'
 import NotFound from '@/pages/NotFound'
 import AuthCallback from '@/pages/AuthCallback'
+import ResetPasswordCallback from '@/pages/ResetPasswordCallback'
 
 // Layout
 import Layout from '@/components/layout/Layout'
@@ -42,6 +45,8 @@ function App() {
         <Route element={<PublicRoute isAuthenticated={isAuthenticated} hasProfile={hasProfile} />}>
           <Route path="/splash" element={<Splash />} />
           <Route path="/signin" element={<SignIn />} />
+          <Route path="/signup" element={<SignUp />} />
+          <Route path="/forgot-password" element={<ForgotPassword />} />
           <Route path="/onboarding" element={<Onboarding />} />
         </Route>
 
@@ -60,6 +65,9 @@ function App() {
 
         {/* Auth callback — fuera de guards, Supabase redirige aquí tras magic link */}
         <Route path="/auth/callback" element={<AuthCallback />} />
+        
+        {/* Reset password callback */}
+        <Route path="/auth/reset-callback" element={<ResetPasswordCallback />} />
 
         {/* Redirects */}
         <Route path="*" element={<NotFound />} />
