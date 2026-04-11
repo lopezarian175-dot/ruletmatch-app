@@ -16,37 +16,51 @@ export default function SignIn() {
     setLoading(true)
     setError('')
 
+    // Validaciones
+    if (!email || !password) {
+      setError('El email y contraseña son requeridos')
+      setLoading(false)
+      return
+    }
+
+    if (password.length < 6) {
+      setError('La contraseña debe tener al menos 6 caracteres')
+      setLoading(false)
+      return
+    }
+
     try {
-      const { data, error: signInError } = await supabase.auth.signInWithPassword({
+      // Intentar signIn directo con email y contraseña
+      const { data, error } = await supabase.auth.signInWithPassword({
         email,
         password,
       })
 
-      if (signInError) {
-        if (signInError.message.includes('Invalid login credentials')) {
+      if (error) {
+        if (error.message.includes('Invalid login credentials')) {
           setError('Email o contraseña incorrectos')
         } else {
-          setError(signInError.message)
+          setError(error.message)
         }
         return
       }
 
-      // Usuario autenticado exitosamente
       console.log('✅ Usuario autenticado:', data.user?.email)
       
-      // Obtener perfil
+      // Verificar si tiene perfil en la base de datos
       const { data: profile } = await supabase
         .from('users')
         .select('*')
-        .eq('id', data.user.id)
+        .eq('id', data.user!.id)
         .maybeSingle()
 
-      setUser(profile)
-      
-      // Redirigir según tenga perfil o no
-      if (profile?.username) {
+      if (profile) {
+        console.log('✅ Perfil encontrado:', profile)
+        setUser(profile)
         navigate('/', { replace: true })
       } else {
+        console.log('📝 Usuario sin perfil, redirigiendo a onboarding')
+        setUser(data.user as any) // Guardar usuario básico
         navigate('/onboarding', { replace: true })
       }
 
