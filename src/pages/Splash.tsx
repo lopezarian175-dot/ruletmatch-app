@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '@/hooks/useAuth'
 
-type SplashStep = 'hero' | 'email' | 'sent'
+type SplashStep = 'hero' | 'auth' | 'sent'
 
 export default function Splash() {
   const navigate = useNavigate()
@@ -98,21 +98,63 @@ export default function Splash() {
         </div>
       </div>
 
+      {/* ── Botones ── */}
+      <div className="w-full max-w-sm relative z-10">
+        {step === 'hero' && (
+          <div className="flex flex-col gap-3">
+            <button
+              onClick={() => setStep('auth')}
+              className="w-full py-4 rounded-2xl font-bold text-base transition-all active:scale-[0.98]"
+              style={{
+                background: 'linear-gradient(135deg, #FF2442, #FF6B2B)',
+                color: '#fff',
+                boxShadow: '0 4px 24px rgba(255,36,66,0.4)',
+              }}
+            >
+              Crear cuenta nueva
+            </button>
+            <button
+              onClick={() => setStep('auth')}
+              className="w-full py-4 rounded-2xl font-bold text-base transition-all active:scale-[0.98]"
+              style={{
+                background: 'linear-gradient(135deg, #FF6B2B, #FF2442)',
+                color: '#fff',
+                boxShadow: '0 4px 24px rgba(255,36,66,0.4)',
+              }}
+            >
+              Ingresar con cuenta existente
+            </button>
+          </div>
+        )}
+      </div>
+
       {/* ── Formulario ── */}
       <div className="w-full max-w-sm relative z-10">
-
-        {step === 'hero' && (
-          <button
-            onClick={() => setStep('email')}
-            className="w-full py-4 rounded-2xl font-bold text-base transition-all active:scale-[0.98]"
-            style={{
-              background: 'linear-gradient(135deg, #FF2442, #FF6B2B)',
-              color: '#fff',
-              boxShadow: '0 4px 24px rgba(255,36,66,0.4)',
-            }}
-          >
-            Crear cuenta / Ingresar →
-          </button>
+        {step === 'auth' && (
+          <div className="flex flex-col gap-3">
+            <button
+              onClick={() => navigate('/signup')}
+              className="w-full py-4 rounded-2xl font-bold text-base transition-all active:scale-[0.98]"
+              style={{
+                background: 'linear-gradient(135deg, #FF2442, #FF6B2B)',
+                color: '#fff',
+                boxShadow: '0 4px 24px rgba(255,36,66,0.4)',
+              }}
+            >
+              Crear cuenta nueva
+            </button>
+            <button
+              onClick={() => navigate('/signin')}
+              className="w-full py-4 rounded-2xl font-bold text-base transition-all active:scale-[0.98]"
+              style={{
+                background: 'linear-gradient(135deg, #FF6B2B, #FF2442)',
+                color: '#fff',
+                boxShadow: '0 4px 24px rgba(255,36,66,0.4)',
+              }}
+            >
+              Ingresar con cuenta existente
+            </button>
+          </div>
         )}
 
         {step === 'email' && (
