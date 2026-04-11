@@ -14,6 +14,7 @@ import Profile from '@/pages/Profile'
 import MyProfile from '@/pages/MyProfile'
 import WhoLikedMe from '@/pages/WhoLikedMe'
 import NotFound from '@/pages/NotFound'
+import AuthCallback from '@/pages/AuthCallback'
 
 // Layout
 import Layout from '@/components/layout/Layout'
@@ -54,6 +55,9 @@ function App() {
             <Route path="/who-liked-me" element={<WhoLikedMe />} />
           </Route>
         </Route>
+
+        {/* Auth callback — fuera de guards, Supabase redirige aquí tras magic link */}
+        <Route path="/auth/callback" element={<AuthCallback />} />
 
         {/* Redirects */}
         <Route path="*" element={<NotFound />} />
