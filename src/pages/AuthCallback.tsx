@@ -1,45 +1,49 @@
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { supabase } from '@/lib/supabase'
 
 export default function AuthCallback() {
   const navigate = useNavigate()
+  const handled = useRef(false)
 
   useEffect(() => {
-    // Supabase lee automáticamente el hash #access_token de la URL
-    // Solo necesitamos esperar que establezca la sesión
-    supabase.auth.getSession().then(async ({ data: { session } }) => {
+    const handle = async () => {
+      if (handled.current) return
+      handled.current = true
+
+      // Esperar hasta 3 segundos a que Supabase procese el hash
+      let session = null
+      for (let i = 0; i < 6; i++) {
+        const { data } = await supabase.auth.getSession()
+        if (data.session) { session = data.session; break }
+        await new Promise(r => setTimeout(r, 500))
+      }
+
       if (!session) {
-        // Si aún no hay sesión, escuchar el evento
-        const { data: { subscription } } = supabase.auth.onAuthStateChange(
-          async (event, session) => {
-            if (event === 'SIGNED_IN' && session) {
-              subscription.unsubscribe()
-              await redirectUser(session.user.id)
-            }
-          }
-        )
+        console.error('No session after callback')
+        navigate('/splash', { replace: true })
         return
       }
-      await redirectUser(session.user.id)
-    })
 
-    async function redirectUser(userId: string) {
-      const { data } = await supabase
+      const { data: profile } = await supabase
         .from('users')
         .select('id')
-        .eq('id', userId)
+        .eq('id', session.user.id)
         .maybeSingle()
 
-      navigate(data ? '/' : '/onboarding', { replace: true })
+      navigate(profile ? '/' : '/onboarding', { replace: true })
     }
-  }, [navigate])
+
+    handle()
+  }, [])
 
   return (
     <div className="h-full flex items-center justify-center bg-brand-dark">
       <div className="flex flex-col items-center gap-4">
         <div className="text-5xl animate-pulse">🎰</div>
-        <p className="text-brand-muted text-sm tracking-widest">Iniciando sesión...</p>
+        <p className="text-brand-muted text-sm tracking-widest uppercase tracking-[3px]">
+          Iniciando sesión...
+        </p>
       </div>
     </div>
   )
