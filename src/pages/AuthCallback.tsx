@@ -7,42 +7,57 @@ export default function AuthCallback() {
   const handled = useRef(false)
 
   useEffect(() => {
-    const handle = async () => {
-      if (handled.current) return
-      handled.current = true
+    if (handled.current) return
+    handled.current = true
 
-      // Esperar hasta 3 segundos a que Supabase procese el hash
-      let session = null
-      for (let i = 0; i < 6; i++) {
-        const { data } = await supabase.auth.getSession()
-        if (data.session) { session = data.session; break }
-        await new Promise(r => setTimeout(r, 500))
+    console.log('AuthCallback mounted')
+    console.log('Full URL:', window.location.href)
+    console.log('Hash:', window.location.hash)
+    console.log('Search:', window.location.search)
+
+    // Supabase v2 detecta el hash automáticamente via onAuthStateChange
+    const { data: { subscription } } = supabase.auth.onAuthStateChange(
+      async (event, session) => {
+        console.log('Auth event:', event, 'Session:', !!session)
+        
+        if (event === 'SIGNED_IN' && session) {
+          subscription.unsubscribe()
+          
+          const { data: profile } = await supabase
+            .from('users')
+            .select('id')
+            .eq('id', session.user.id)
+            .maybeSingle()
+
+          console.log('Profile found:', !!profile)
+          navigate(profile ? '/' : '/onboarding', { replace: true })
+        }
+
+        if (event === 'SIGNED_OUT') {
+          navigate('/splash', { replace: true })
+        }
       }
+    )
 
-      if (!session) {
-        console.error('No session after callback')
-        navigate('/splash', { replace: true })
-        return
-      }
+    // Timeout fallback  si en 8 segundos no hay evento, ir a splash
+    const timeout = setTimeout(() => {
+      console.log('Timeout  no auth event received')
+      subscription.unsubscribe()
+      navigate('/splash', { replace: true })
+    }, 8000)
 
-      const { data: profile } = await supabase
-        .from('users')
-        .select('id')
-        .eq('id', session.user.id)
-        .maybeSingle()
-
-      navigate(profile ? '/' : '/onboarding', { replace: true })
+    return () => {
+      clearTimeout(timeout)
+      subscription.unsubscribe()
     }
-
-    handle()
   }, [])
 
   return (
     <div className="h-full flex items-center justify-center bg-brand-dark">
       <div className="flex flex-col items-center gap-4">
-        <div className="text-5xl animate-pulse">🎰</div>
-        <p className="text-brand-muted text-sm tracking-widest uppercase tracking-[3px]">
-          Iniciando sesión...
+        <div className="text-5xl animate-pulse">{String.fromCharCode(0x1F3B0)}</div>
+        <p className="text-brand-muted text-sm tracking-[3px] uppercase">
+          Verificando...
         </p>
       </div>
     </div>
