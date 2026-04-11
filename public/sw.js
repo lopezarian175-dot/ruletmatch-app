@@ -31,7 +31,8 @@ self.addEventListener('fetch', (event) => {
     url.origin !== self.location.origin ||
     url.pathname.startsWith('/rest/') ||
     url.pathname.startsWith('/auth/') ||
-    url.pathname.startsWith('/functions/')
+    url.pathname.startsWith('/functions/') ||
+    url.hostname.includes('supabase.co')
   ) {
     return
   }
