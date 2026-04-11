@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useCallback } from 'react'
 import { supabase } from '@/lib/supabase'
 import { useUserStore } from '@/stores/userStore'
 import type { User } from '@/types'

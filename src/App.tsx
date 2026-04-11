@@ -5,6 +5,7 @@ import { initNativePlugins } from '@/lib/native'
 
 // Pages
 import Splash from '@/pages/Splash'
+import SignIn from '@/pages/SignIn'
 import Onboarding from '@/pages/Onboarding'
 import Lobby from '@/pages/Lobby'
 import Room from '@/pages/Room'
@@ -40,6 +41,7 @@ function App() {
         {/* Rutas públicas — redirige si ya tiene sesión */}
         <Route element={<PublicRoute isAuthenticated={isAuthenticated} hasProfile={hasProfile} />}>
           <Route path="/splash" element={<Splash />} />
+          <Route path="/signin" element={<SignIn />} />
           <Route path="/onboarding" element={<Onboarding />} />
         </Route>
 
